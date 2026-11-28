@@ -10,8 +10,10 @@ import {
 } from 'lucide-react';
 import LowerThirdGraphic from './components/LowerThirdGraphic';
 import GreenScreenView from './components/GreenScreenView';
+import MdPlaylistQueue from './components/MdPlaylistQueue';
 
 const STORAGE_KEY = 'mahinda_lower_third_state';
+const PLAYLIST_STORAGE_KEY = 'mahinda_lower_third_md_playlist';
 
 const DEFAULT_STATE = {
   isVisible: true,
@@ -39,9 +41,24 @@ export default function App() {
     return DEFAULT_STATE;
   });
 
+  // Extra state for .md playlist queue (does not affect existing controller)
+  const [playlist, setPlaylist] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PLAYLIST_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [currentIndex, setCurrentIndex] = useState(-1);
+
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  useEffect(() => {
+    localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify(playlist));
+  }, [playlist]);
 
   if (isGreenScreenMode) {
     return <GreenScreenView initialData={state} />;
@@ -64,6 +81,28 @@ export default function App() {
       updateField('customLogo', reader.result);
     };
     reader.readAsDataURL(file);
+  };
+
+  // .md handlers (updates only the name with animation while keeping lower third on screen)
+  const handlePlaylistLoaded = (parsedItems) => {
+    setPlaylist(parsedItems);
+    setCurrentIndex(-1);
+  };
+
+  const handleSelectAndPlay = (index) => {
+    const entry = playlist[index];
+    if (!entry) return;
+    setCurrentIndex(index);
+    setState((prev) => ({
+      ...prev,
+      mainTitle: entry.mainTitle,
+      isVisible: true,
+    }));
+  };
+
+  const handleClearPlaylist = () => {
+    setPlaylist([]);
+    setCurrentIndex(-1);
   };
 
   return (
@@ -249,6 +288,19 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {/* Additional .MD Playlist Feature */}
+        <MdPlaylistQueue
+          playlist={playlist}
+          currentIndex={currentIndex}
+          fallbackDefaults={{
+            yearText: state.yearText,
+            eventText: state.eventText,
+          }}
+          onPlaylistLoaded={handlePlaylistLoaded}
+          onSelectAndPlay={handleSelectAndPlay}
+          onClearPlaylist={handleClearPlaylist}
+        />
       </div>
     </div>
   );

@@ -41,7 +41,9 @@ const LowerThirdGraphic = ({
           <div className="lt-element lt-main-text flex flex-col justify-center overflow-hidden">
             {mainTitle && (
               <h1 className="text-[28px] font-extrabold text-slate-900 leading-tight tracking-tight truncate">
-                {mainTitle}
+                <span key={mainTitle} className="lt-name-swap">
+                  {mainTitle}
+                </span>
               </h1>
             )}
             {subTitle && (
