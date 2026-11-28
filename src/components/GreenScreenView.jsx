@@ -6,7 +6,6 @@ const STORAGE_KEY = 'mahinda_lower_third_state';
 const GreenScreenView = ({ initialData }) => {
   const [data, setData] = useState(initialData);
 
-  // Main controller eke karana wenasakam real-time sync wenawa
   useEffect(() => {
     const handleStorageChange = (e) => {
       if (e.key === STORAGE_KEY && e.newValue) {
@@ -25,7 +24,7 @@ const GreenScreenView = ({ initialData }) => {
   return (
     <div
       className="w-screen h-screen overflow-hidden relative flex items-end justify-start p-14"
-      style={{ backgroundColor: '#00FF00' }} // Pure Chroma Key Green
+      style={{ backgroundColor: '#00FF00' }}
     >
       <LowerThirdGraphic
         isVisible={data.isVisible}

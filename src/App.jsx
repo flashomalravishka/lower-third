@@ -15,16 +15,15 @@ const STORAGE_KEY = 'mahinda_lower_third_state';
 
 const DEFAULT_STATE = {
   isVisible: true,
-  mainTitle: 'Dr. Kavinda Jayasuriya',
-  subTitle: 'Chief Guest — Old Boy (Batch of 1998)',
-  yearText: '2026',
+  mainTitle: 'Dr. Ravishka Omal',
+  subTitle: 'Chief Guest',
+  yearText: '2022/23',
   eventText: 'Mahinda College Prize Distribution',
-  customLogo: null, // null unama assets/mahinda-logo.png auto gannawa
+  customLogo: null,
   accentColor: '#FBB017',
 };
 
 export default function App() {
-  // URL eke ?mode=greenscreen thiyenawada balanawa
   const isGreenScreenMode =
     new URLSearchParams(window.location.search).get('mode') === 'greenscreen';
 
@@ -40,12 +39,10 @@ export default function App() {
     return DEFAULT_STATE;
   });
 
-  // State eka wenas wena hama welema localStorage update karanawa
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
-  // Green screen mode eka nam kelinma full screen view eka pennanawa
   if (isGreenScreenMode) {
     return <GreenScreenView initialData={state} />;
   }
@@ -54,13 +51,11 @@ export default function App() {
     setState((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Aluth window ekaka Green Screen eka open kirima
   const openGreenScreenWindow = () => {
     const url = `${window.location.origin}${window.location.pathname}?mode=greenscreen`;
     window.open(url, 'MahindaGreenScreen', 'width=1280,height=720');
   };
 
-  // Passe wena logo ekak upload karanna onenam
   const handleLogoUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -117,7 +112,6 @@ export default function App() {
             </span>
           </div>
 
-          {/* Preview Box with Green Screen Background */}
           <div
             className="w-full h-[300px] flex items-end justify-start p-10 overflow-x-auto"
             style={{ backgroundColor: '#00FF00' }}
@@ -235,7 +229,7 @@ export default function App() {
                   type="text"
                   value={state.yearText}
                   onChange={(e) => updateField('yearText', e.target.value)}
-                  placeholder="2026"
+                  placeholder="2022/23"
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                 />
               </div>
