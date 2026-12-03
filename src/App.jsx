@@ -24,6 +24,7 @@ const DEFAULT_STATE = {
   eventText: 'Mahinda College Prize Distribution',
   customLogo: null,
   accentColor: '#FBB017',
+  updateVersion: 0,
 };
 
 export default function App() {
@@ -42,7 +43,7 @@ export default function App() {
     return DEFAULT_STATE;
   });
 
-  // Draft state for Live Text Content inputs (does not go live until Update is clicked)
+  // Draft text inputs — live එකට යන්නේ Update Live Text එබුවම විතරයි
   const [draftText, setDraftText] = useState(() => ({
     mainTitle: state.mainTitle,
     subTitle: state.subTitle,
@@ -50,7 +51,6 @@ export default function App() {
     eventText: state.eventText,
   }));
 
-  // Extra state for .md playlist queue
   const [playlist, setPlaylist] = useState(() => {
     try {
       const saved = localStorage.getItem(PLAYLIST_STORAGE_KEY);
@@ -95,6 +95,7 @@ export default function App() {
       subTitle: draftText.subTitle,
       yearText: draftText.yearText,
       eventText: draftText.eventText,
+      updateVersion: (prev.updateVersion || 0) + 1,
     }));
   };
 
@@ -122,7 +123,6 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
-  // .md handlers (updates live title and keeps draft input synced)
   const handlePlaylistLoaded = (parsedItems) => {
     setPlaylist(parsedItems);
     setCurrentIndex(-1);
@@ -136,6 +136,7 @@ export default function App() {
       ...prev,
       mainTitle: entry.mainTitle,
       isVisible: true,
+      updateVersion: (prev.updateVersion || 0) + 1,
     }));
     setDraftText((prev) => ({
       ...prev,
@@ -206,6 +207,7 @@ export default function App() {
               eventText={state.eventText}
               customLogo={state.customLogo}
               accentColor={state.accentColor}
+              updateVersion={state.updateVersion}
             />
           </div>
         </div>
@@ -270,7 +272,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Text Editor Card (Updates only on Update button click) */}
+          {/* Live Text Content Form */}
           <form
             onSubmit={handleApplyLiveText}
             className="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4"
@@ -281,7 +283,7 @@ export default function App() {
               </h2>
               {hasUnsavedTextChanges ? (
                 <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">
-                  Unsaved Changes — Ready to Update
+                  Unsaved Changes — Click Update Live Text
                 </span>
               ) : (
                 <span className="text-[11px] font-semibold text-slate-500">

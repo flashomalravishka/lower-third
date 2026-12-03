@@ -34,6 +34,7 @@ const GreenScreenView = ({ initialData }) => {
         eventText={data.eventText}
         customLogo={data.customLogo}
         accentColor={data.accentColor}
+        updateVersion={data.updateVersion || 0}
       />
     </div>
   );

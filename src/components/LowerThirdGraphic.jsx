@@ -10,6 +10,7 @@ const LowerThirdGraphic = ({
   eventText,
   customLogo,
   accentColor = '#FBB017',
+  updateVersion = 0,
 }) => {
   const activeLogo = customLogo || mahindaLogo;
 
@@ -26,7 +27,7 @@ const LowerThirdGraphic = ({
           style={{ backgroundColor: accentColor }}
         />
 
-        {/* White Main Bar (Moved further to the left) */}
+        {/* White Main Bar */}
         <div className="lt-element lt-main-bar bg-white h-[86px] min-w-[700px] max-w-[5000px] -ml-[20px] pl-[76px] pr-[68px] flex items-center gap-5 z-20">
           {/* Logo Container */}
           <div className="lt-element lt-logo-wrap w-[90px] h-[90px] shrink-0 flex items-center justify-center rounded-full bg-white p-1">
@@ -40,36 +41,48 @@ const LowerThirdGraphic = ({
           {/* Main Name & Subtitle */}
           <div className="lt-element lt-main-text flex flex-col justify-center overflow-hidden">
             {mainTitle && (
-              <h1 className="text-[28px] font-extrabold text-slate-900 leading-tight tracking-tight truncate">
-                <span key={mainTitle} className="lt-name-swap">
+              <div
+                key={`title-wrap-${updateVersion}-${mainTitle}`}
+                className="lt-anim-title overflow-hidden"
+              >
+                <h1 className="text-[28px] font-extrabold text-slate-900 leading-tight tracking-tight truncate">
                   {mainTitle}
-                </span>
-              </h1>
+                </h1>
+              </div>
             )}
             {subTitle && (
-              <p className="text-[15px] font-semibold text-slate-600 leading-snug truncate">
-                {subTitle}
-              </p>
+              <div
+                key={`sub-wrap-${updateVersion}-${subTitle}`}
+                className="lt-anim-subtitle overflow-hidden"
+              >
+                <p className="text-[15px] font-semibold text-slate-600 leading-snug truncate">
+                  {subTitle}
+                </p>
+              </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Bottom Row: Aligned Left with Top White Bar */}
+      {/* Bottom Row: Year Box + Gold Event Bar */}
       <div className="relative flex items-center mt-[5px] ml-[-20px]">
-        {/* Sharp Slanted Year Box */}
         <div className="lt-element lt-year-bar bg-white h-[35px] min-w-[122px] px-7 flex items-center justify-center z-20 -mr-[20px]">
-          <span className="text-[17px] font-extrabold text-slate-900 tracking-wide">
+          <span
+            key={`year-${updateVersion}-${yearText}`}
+            className="lt-anim-year text-[17px] font-extrabold text-slate-900 tracking-wide"
+          >
             {yearText}
           </span>
         </div>
 
-        {/* Gold Event Title Bar */}
         <div
           className="lt-element lt-event-bar h-[35px] min-w-[350px] px-8 flex items-center z-10"
           style={{ backgroundColor: accentColor }}
         >
-          <span className="text-[16px] font-bold text-slate-900 tracking-tight whitespace-nowrap">
+          <span
+            key={`event-${updateVersion}-${eventText}`}
+            className="lt-anim-event text-[16px] font-bold text-slate-900 tracking-tight whitespace-nowrap"
+          >
             {eventText}
           </span>
         </div>
