@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Tv,
   Sparkles,
+  Check,
 } from 'lucide-react';
 import LowerThirdGraphic from './components/LowerThirdGraphic';
 import GreenScreenView from './components/GreenScreenView';
@@ -41,7 +42,15 @@ export default function App() {
     return DEFAULT_STATE;
   });
 
-  // Extra state for .md playlist queue (does not affect existing controller)
+  // Draft state for Live Text Content inputs (does not go live until Update is clicked)
+  const [draftText, setDraftText] = useState(() => ({
+    mainTitle: state.mainTitle,
+    subTitle: state.subTitle,
+    yearText: state.yearText,
+    eventText: state.eventText,
+  }));
+
+  // Extra state for .md playlist queue
   const [playlist, setPlaylist] = useState(() => {
     try {
       const saved = localStorage.getItem(PLAYLIST_STORAGE_KEY);
@@ -68,6 +77,36 @@ export default function App() {
     setState((prev) => ({ ...prev, [field]: value }));
   };
 
+  const updateDraftField = (field, value) => {
+    setDraftText((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const hasUnsavedTextChanges =
+    draftText.mainTitle !== state.mainTitle ||
+    draftText.subTitle !== state.subTitle ||
+    draftText.yearText !== state.yearText ||
+    draftText.eventText !== state.eventText;
+
+  const handleApplyLiveText = (e) => {
+    if (e) e.preventDefault();
+    setState((prev) => ({
+      ...prev,
+      mainTitle: draftText.mainTitle,
+      subTitle: draftText.subTitle,
+      yearText: draftText.yearText,
+      eventText: draftText.eventText,
+    }));
+  };
+
+  const handleResetDraft = () => {
+    setDraftText({
+      mainTitle: state.mainTitle,
+      subTitle: state.subTitle,
+      yearText: state.yearText,
+      eventText: state.eventText,
+    });
+  };
+
   const openGreenScreenWindow = () => {
     const url = `${window.location.origin}${window.location.pathname}?mode=greenscreen`;
     window.open(url, 'MahindaGreenScreen', 'width=1280,height=720');
@@ -83,7 +122,7 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
-  // .md handlers (updates only the name with animation while keeping lower third on screen)
+  // .md handlers (updates live title and keeps draft input synced)
   const handlePlaylistLoaded = (parsedItems) => {
     setPlaylist(parsedItems);
     setCurrentIndex(-1);
@@ -97,6 +136,10 @@ export default function App() {
       ...prev,
       mainTitle: entry.mainTitle,
       isVisible: true,
+    }));
+    setDraftText((prev) => ({
+      ...prev,
+      mainTitle: entry.mainTitle,
     }));
   };
 
@@ -227,11 +270,25 @@ export default function App() {
             </div>
           </div>
 
-          {/* Text Editor Card */}
-          <div className="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <h2 className="text-base font-bold text-white">
-              Live Text Content
-            </h2>
+          {/* Text Editor Card (Updates only on Update button click) */}
+          <form
+            onSubmit={handleApplyLiveText}
+            className="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-white">
+                Live Text Content
+              </h2>
+              {hasUnsavedTextChanges ? (
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">
+                  Unsaved Changes — Ready to Update
+                </span>
+              ) : (
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Synced with Live Output
+                </span>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -240,8 +297,8 @@ export default function App() {
                 </label>
                 <input
                   type="text"
-                  value={state.mainTitle}
-                  onChange={(e) => updateField('mainTitle', e.target.value)}
+                  value={draftText.mainTitle}
+                  onChange={(e) => updateDraftField('mainTitle', e.target.value)}
                   placeholder="Enter speaker name or title..."
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                 />
@@ -253,8 +310,8 @@ export default function App() {
                 </label>
                 <input
                   type="text"
-                  value={state.subTitle}
-                  onChange={(e) => updateField('subTitle', e.target.value)}
+                  value={draftText.subTitle}
+                  onChange={(e) => updateDraftField('subTitle', e.target.value)}
                   placeholder="Enter designation..."
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                 />
@@ -266,8 +323,8 @@ export default function App() {
                 </label>
                 <input
                   type="text"
-                  value={state.yearText}
-                  onChange={(e) => updateField('yearText', e.target.value)}
+                  value={draftText.yearText}
+                  onChange={(e) => updateDraftField('yearText', e.target.value)}
                   placeholder="2022/23"
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                 />
@@ -279,14 +336,38 @@ export default function App() {
                 </label>
                 <input
                   type="text"
-                  value={state.eventText}
-                  onChange={(e) => updateField('eventText', e.target.value)}
+                  value={draftText.eventText}
+                  onChange={(e) => updateDraftField('eventText', e.target.value)}
                   placeholder="Mahinda College Prize Distribution"
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                 />
               </div>
             </div>
-          </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-800/80">
+              {hasUnsavedTextChanges && (
+                <button
+                  type="button"
+                  onClick={handleResetDraft}
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+                >
+                  Discard
+                </button>
+              )}
+
+              <button
+                type="submit"
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  hasUnsavedTextChanges
+                    ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                }`}
+              >
+                <Check className="w-4 h-4 stroke-[2.5]" />
+                Update Live Text
+              </button>
+            </div>
+          </form>
         </div>
 
         {/* Additional .MD Playlist Feature */}
